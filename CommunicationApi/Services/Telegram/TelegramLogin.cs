@@ -149,7 +149,9 @@ public sealed class TelegramLogin(int userId, IConfiguration configuration, ILog
         return _client!;
     }
 
-    public static string SessionPath(int userId) => Path.Combine(AppContext.BaseDirectory, $"telegram-{userId}.session");
+    public static readonly string SessionFolder = Path.Combine(AppContext.BaseDirectory, "sessions", "telegram");
+
+    public static string SessionPath(int userId) => Path.Combine(SessionFolder, $"{userId}.session");
 
     public void Close()
     {
@@ -250,6 +252,7 @@ public sealed class TelegramLogin(int userId, IConfiguration configuration, ILog
             case "api_hash":
                 return settings?.AppHash;
             case "session_pathname":
+                Directory.CreateDirectory(SessionFolder);
                 return SessionPath(userId);
             case "user_id":
                 // Accept whichever account the saved session belongs to.

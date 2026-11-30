@@ -7,8 +7,11 @@ public sealed class PostgresFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18.3").Build();
 
-    public string ConnectionString(string database) =>
-        new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = database }.ConnectionString;
+    public string ConnectionString(string database)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = database };
+        return builder.ConnectionString;
+    }
 
     public async Task DropDatabase(string database)
     {

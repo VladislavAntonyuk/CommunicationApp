@@ -11,8 +11,14 @@ var broker = builder.AddMosquitto("MessageBroker", port: 1883)
     ])
     .WithDataVolume();
 
+var database = builder.AddPostgres("Postgres")
+    .WithDataVolume()
+    .AddDatabase("CommunicationApiDb");
+
 builder.AddProject<Projects.CommunicationApi>("api")
     .WithReference(broker)
-    .WaitFor(broker);
+    .WaitFor(broker)
+    .WithReference(database)
+    .WaitFor(database);
 
 builder.Build().Run();

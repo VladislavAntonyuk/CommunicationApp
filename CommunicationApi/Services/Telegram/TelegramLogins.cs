@@ -15,9 +15,11 @@ public sealed class TelegramLogins(IConfiguration configuration, ILoggerFactory 
         _logins.GetOrAdd(userId, id => new TelegramLogin(id, configuration, loggerFactory.CreateLogger<TelegramLogin>(), (manager, update) => OnUpdate(id, manager, update)));
 
     public IEnumerable<int> SavedUserIds() =>
-        Directory.EnumerateFiles(AppContext.BaseDirectory, "telegram-*.session")
-            .Select(x => int.TryParse(Path.GetFileNameWithoutExtension(x)["telegram-".Length..], out var id) ? id : (int?)null)
-            .OfType<int>();
+        Directory.Exists(TelegramLogin.SessionFolder)
+            ? Directory.EnumerateFiles(TelegramLogin.SessionFolder, "*.session")
+                .Select(x => int.TryParse(Path.GetFileNameWithoutExtension(x), out var id) ? id : (int?)null)
+                .OfType<int>()
+            : [];
 
     public void Dispose()
     {

@@ -13,7 +13,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class IncomingSmsTests(MosquittoFixture mosquitto, PostgresFixture postgres) : IClassFixture<MosquittoFixture>
+public sealed class IncomingSmsTests(MosquittoFixture mosquitto, PostgresFixture postgres)
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 

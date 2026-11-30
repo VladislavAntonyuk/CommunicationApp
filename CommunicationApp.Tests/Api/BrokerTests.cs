@@ -12,7 +12,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class BrokerTests(MosquittoFixture mosquitto, PostgresFixture postgres) : IClassFixture<MosquittoFixture>
+public sealed class BrokerTests(MosquittoFixture mosquitto, PostgresFixture postgres)
 {
     [Fact]
     public async Task Notify_MessageReachesSubscriber()

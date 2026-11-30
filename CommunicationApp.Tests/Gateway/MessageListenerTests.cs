@@ -14,7 +14,7 @@ using Silverback.Messaging.Messages;
 
 namespace CommunicationApp.Tests.Gateway;
 
-public sealed class MessageListenerTests(MosquittoFixture mosquitto) : IClassFixture<MosquittoFixture>
+public sealed class MessageListenerTests(MosquittoFixture mosquitto)
 {
     private const string PhoneNumber = "+380501234567";
 

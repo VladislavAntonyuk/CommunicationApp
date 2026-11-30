@@ -11,12 +11,13 @@ namespace CommunicationApp.Tests.Client;
 
 public sealed class AuthHandlerTests : IAsyncDisposable
 {
-    private readonly ApiFactory _api = new();
+    private readonly ApiFactory _api;
     private readonly FakeTokenStorage _storage = new();
     private readonly ServiceProvider _services;
 
-    public AuthHandlerTests()
+    public AuthHandlerTests(PostgresFixture postgres)
     {
+        _api = new(postgres);
         var services = new ServiceCollection();
         services.AddSingleton<ITokenStorage>(_storage);
         services.AddSingleton<AuthSession>();

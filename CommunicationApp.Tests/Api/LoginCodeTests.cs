@@ -9,7 +9,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class LoginCodeTests : ApiTest
+public sealed class LoginCodeTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     private const string PhoneNumber = "+380501234567";
 

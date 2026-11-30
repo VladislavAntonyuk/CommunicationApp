@@ -7,7 +7,7 @@ using Message = Shared.Api.Message;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class TelegramLoginsTests : ApiTest
+public sealed class TelegramLoginsTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     private static readonly DateTime Now = new(2026, 11, 28, 9, 0, 0, DateTimeKind.Utc);
     private static readonly TimeSpan MaxAge = TimeSpan.FromMinutes(5);

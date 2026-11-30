@@ -9,7 +9,7 @@ namespace CommunicationApp.Tests.Api;
 
 public sealed class ChatsTests : ApiTest
 {
-    public ChatsTests()
+    public ChatsTests(PostgresFixture postgres) : base(postgres)
     {
         Factory.Senders.TelegramChats.AddRange(
         [

@@ -68,9 +68,6 @@ protectedApi.MapTelegramLogin();
 
 using var scope = app.Services.CreateScope();
 await using var dbContext = scope.ServiceProvider.GetRequiredService<CommunicationApiDbContext>();
-if (dbContext.Database.IsRelational())
-    dbContext.Database.Migrate();
-else
-    dbContext.Database.EnsureCreated();
+await dbContext.Database.MigrateAsync();
 
 app.Run();

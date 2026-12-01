@@ -1,8 +1,8 @@
 namespace CommunicationApp.Tests.Helpers;
 
-public abstract class ApiTest : IAsyncDisposable
+public abstract class ApiTest(PostgresFixture postgres) : IAsyncDisposable
 {
-    protected ApiFactory Factory { get; } = new();
+    protected ApiFactory Factory { get; } = new(postgres);
 
     protected HttpClient Client => field ??= Factory.CreateClient().Authorized(Factory.Services);
 

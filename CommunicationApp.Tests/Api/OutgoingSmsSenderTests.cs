@@ -7,7 +7,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class OutgoingSmsSenderTests : ApiTest
+public sealed class OutgoingSmsSenderTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     [Fact]
     public async Task Send_GoesToCurrentUsersPhone()

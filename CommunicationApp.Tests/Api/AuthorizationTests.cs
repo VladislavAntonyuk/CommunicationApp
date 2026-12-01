@@ -7,7 +7,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class AuthorizationTests : ApiTest
+public sealed class AuthorizationTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

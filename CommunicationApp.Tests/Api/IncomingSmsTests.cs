@@ -13,7 +13,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class IncomingSmsTests(MosquittoFixture mosquitto) : IClassFixture<MosquittoFixture>
+public sealed class IncomingSmsTests(MosquittoFixture mosquitto, PostgresFixture postgres)
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
@@ -115,7 +115,7 @@ public sealed class IncomingSmsTests(MosquittoFixture mosquitto) : IClassFixture
 
     private async Task<BrokerApiFactory> Start()
     {
-        var factory = new BrokerApiFactory(mosquitto.Broker.ToString());
+        var factory = new BrokerApiFactory(postgres, mosquitto.Broker.ToString());
         using var client = new MqttClientFactory().CreateMqttClient();
         await client.ConnectAsync(new MqttClientOptionsBuilder()
             .WithConnectionUri(mosquitto.Broker)

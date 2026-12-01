@@ -5,7 +5,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class ChatFilterTests : ApiTest
+public sealed class ChatFilterTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     [Theory]
     [InlineData(ChatKind.Private, true)]

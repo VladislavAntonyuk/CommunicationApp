@@ -9,7 +9,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class LoginCodeTests : ApiTest
+public sealed class LoginCodeTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     private const string PhoneNumber = "+380501234567";
 
@@ -44,7 +44,7 @@ public sealed class LoginCodeTests : ApiTest
         await RequestCode(PhoneNumber);
 
         var message = await InDb(db => db.OutgoingMessages.SingleAsync(Token));
-        Assert.Equal(Factory.Publisher.Sms.Single().Id, message.Id);
+        Assert.Equal(Factory.Publisher.Sms.Single().Id, message.Id.ToString("N"));
         Assert.Null(message.Sent);
     }
 

@@ -1,4 +1,3 @@
-using CommunicationApi.Database;
 using CommunicationApi.Services;
 using CommunicationApi.Services.Auth;
 using CommunicationApi.Services.Email;
@@ -8,9 +7,6 @@ using CommunicationApi.Services.Telegram;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -19,15 +15,9 @@ using Silverback.Messaging.Publishing;
 
 namespace CommunicationApp.Tests.Helpers;
 
-public class ApiFactory : WebApplicationFactory<Program>
+public class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Program>
 {
-    private readonly string _connectionString = $"Data Source={Guid.NewGuid():N};Mode=Memory;Cache=Shared";
-    private readonly SqliteConnection _connection;
-
-    public ApiFactory()
-    {
-        _connection = new SqliteConnection(_connectionString);
-    }
+    private readonly string _database = $"test_{Guid.NewGuid():N}";
 
     public const string ClientPhoneNumber = "+380501234567";
     public const string OtherPhoneNumber = "+380671234567";
@@ -54,17 +44,13 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        _connection.Open();
         builder.UseSetting("Auth:AllowedRegions:0", "UA");
         builder.UseSetting("Auth:AllowedRegions:1", "US");
+        builder.UseSetting("ConnectionStrings:CommunicationApiDb", postgres.ConnectionString(_database));
 
         builder.ConfigureTestServices(services =>
         {
             ConfigureMessaging(services);
-
-            services.RemoveAll<IDbContextOptionsConfiguration<CommunicationApiDbContext>>();
-            services.RemoveAll<DbContextOptions<CommunicationApiDbContext>>();
-            services.AddDbContext<CommunicationApiDbContext>(s => s.UseSqlite(_connectionString));
 
             services.AddSingleton<IEmailService>(Senders);
             services.AddScoped(sp => Senders.ForUser(sp.GetRequiredService<ICurrentUser>()));
@@ -74,9 +60,9 @@ public class ApiFactory : WebApplicationFactory<Program>
         });
     }
 
-    protected override void Dispose(bool disposing)
+    public override async ValueTask DisposeAsync()
     {
-        base.Dispose(disposing);
-        _connection.Dispose();
+        await base.DisposeAsync();
+        await postgres.DropDatabase(_database);
     }
 }

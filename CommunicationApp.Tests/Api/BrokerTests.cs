@@ -12,14 +12,14 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class BrokerTests(MosquittoFixture mosquitto) : IClassFixture<MosquittoFixture>
+public sealed class BrokerTests(MosquittoFixture mosquitto, PostgresFixture postgres)
 {
     [Fact]
     public async Task Notify_MessageReachesSubscriber()
     {
         var token = TestContext.Current.CancellationToken;
 
-        await using var factory = new BrokerApiFactory(mosquitto.Broker.ToString());
+        await using var factory = new BrokerApiFactory(postgres, mosquitto.Broker.ToString());
         var received = new TaskCompletionSource<MqttApplicationMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var subscriber = new MqttClientFactory().CreateMqttClient();
         subscriber.ApplicationMessageReceivedAsync += e =>
@@ -48,9 +48,9 @@ public sealed class BrokerTests(MosquittoFixture mosquitto) : IClassFixture<Mosq
     public async Task Ack_ResolvesMessageOnce()
     {
         var token = TestContext.Current.CancellationToken;
-        await using var factory = new BrokerApiFactory(mosquitto.Broker.ToString());
+        await using var factory = new BrokerApiFactory(postgres, mosquitto.Broker.ToString());
         await factory.SendSms(new Message("Telegram|1|hello"));
-        var id = (await Messages(factory)).Single().Id;
+        var id = (await Messages(factory)).Single().Id.ToString("N");
         using var gateway = new MqttClientFactory().CreateMqttClient();
         await gateway.ConnectAsync(new MqttClientOptionsBuilder()
             .WithConnectionUri(mosquitto.Broker)

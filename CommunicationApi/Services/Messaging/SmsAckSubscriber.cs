@@ -8,7 +8,7 @@ public class SmsAckSubscriber(CommunicationApiDbContext dbContext)
 {
     public async Task HandleAsync(IInboundEnvelope<SmsAck> envelope)
     {
-        if (envelope.GetMqttCorrelationDataAsString() is not { } id || envelope.Message is not { } ack)
+        if (!Guid.TryParse(envelope.GetMqttCorrelationDataAsString(), out var id) || envelope.Message is not { } ack)
             return;
 
         var message = await dbContext.OutgoingMessages.FindAsync(id);

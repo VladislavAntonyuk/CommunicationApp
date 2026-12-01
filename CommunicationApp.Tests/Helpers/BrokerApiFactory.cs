@@ -5,7 +5,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace CommunicationApp.Tests.Helpers;
 
-public sealed class BrokerApiFactory(string connectionString) : ApiFactory
+public sealed class BrokerApiFactory(PostgresFixture postgres, string connectionString) : ApiFactory(postgres)
 {
     private readonly string _id = Guid.NewGuid().ToString("N");
 

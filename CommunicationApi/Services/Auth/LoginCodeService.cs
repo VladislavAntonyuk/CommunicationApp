@@ -57,11 +57,11 @@ public sealed class LoginCodeService(CommunicationApiDbContext dbContext, IPubli
         loginCode.CodeHash = Hasher.HashPassword(loginCode, code);
         dbContext.LoginCodes.Add(loginCode);
 
-        var id = Guid.NewGuid().ToString("N");
-        dbContext.OutgoingMessages.Add(new OutgoingMessage { Id = id, CreatedAt = now });
+        var outgoing = new OutgoingMessage { CreatedAt = now };
+        dbContext.OutgoingMessages.Add(outgoing);
         await dbContext.SaveChangesAsync();
 
-        await publisher.PublishAsync(new OutgoingSms(phoneNumber, $"Your login code: {code}", id));
+        await publisher.PublishAsync(new OutgoingSms(phoneNumber, $"Your login code: {code}", outgoing.Id.ToString("N")));
         return new SendCodeResult.Sent(phoneNumber);
     }
 

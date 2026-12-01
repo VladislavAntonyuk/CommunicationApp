@@ -7,7 +7,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class TelegramLoginTests : ApiTest
+public sealed class TelegramLoginTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     [Fact]
     public async Task Get_ReturnsCurrentStep()

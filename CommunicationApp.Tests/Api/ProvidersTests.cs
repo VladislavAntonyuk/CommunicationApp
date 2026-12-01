@@ -7,7 +7,7 @@ using Shared.Api;
 
 namespace CommunicationApp.Tests.Api;
 
-public sealed class ProvidersTests : ApiTest
+public sealed class ProvidersTests(PostgresFixture postgres) : ApiTest(postgres)
 {
     [Fact]
     public async Task Get_NothingSaved_ReturnsReceivingProvidersEnabled()

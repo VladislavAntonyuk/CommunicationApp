@@ -24,10 +24,10 @@ public sealed class OutgoingSmsSender(CommunicationApiDbContext dbContext, IPubl
                 return;
         }
 
-        var id = Guid.NewGuid().ToString("N");
-        dbContext.OutgoingMessages.Add(new OutgoingMessage { Id = id, CreatedAt = DateTime.UtcNow });
+        var outgoing = new OutgoingMessage { CreatedAt = DateTime.UtcNow };
+        dbContext.OutgoingMessages.Add(outgoing);
         await dbContext.SaveChangesAsync();
 
-        await publisher.PublishAsync(new OutgoingSms(user.PhoneNumber, message.Text, id));
+        await publisher.PublishAsync(new OutgoingSms(user.PhoneNumber, message.Text, outgoing.Id.ToString("N")));
     }
 }

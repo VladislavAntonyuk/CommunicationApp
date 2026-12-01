@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace CommunicationApi.Database.Migrations
 {
     [DbContext(typeof(CommunicationApiDbContext))]
-    [Migration("20261130212539_InitialCreate")]
+    [Migration("20261201080343_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -94,8 +94,9 @@ namespace CommunicationApi.Database.Migrations
 
             modelBuilder.Entity("CommunicationApi.Database.OutgoingMessage", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");

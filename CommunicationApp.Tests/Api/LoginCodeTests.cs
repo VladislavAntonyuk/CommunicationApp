@@ -44,7 +44,7 @@ public sealed class LoginCodeTests(PostgresFixture postgres) : ApiTest(postgres)
         await RequestCode(PhoneNumber);
 
         var message = await InDb(db => db.OutgoingMessages.SingleAsync(Token));
-        Assert.Equal(Factory.Publisher.Sms.Single().Id, message.Id);
+        Assert.Equal(Factory.Publisher.Sms.Single().Id, message.Id.ToString("N"));
         Assert.Null(message.Sent);
     }
 

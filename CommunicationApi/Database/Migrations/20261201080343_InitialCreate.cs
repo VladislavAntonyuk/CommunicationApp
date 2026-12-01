@@ -46,7 +46,7 @@ namespace CommunicationApi.Database.Migrations
                 name: "OutgoingMessages",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "text", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Sent = table.Column<bool>(type: "boolean", nullable: true),
                     Error = table.Column<string>(type: "text", nullable: true)

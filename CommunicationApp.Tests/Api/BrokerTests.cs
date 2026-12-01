@@ -50,7 +50,7 @@ public sealed class BrokerTests(MosquittoFixture mosquitto, PostgresFixture post
         var token = TestContext.Current.CancellationToken;
         await using var factory = new BrokerApiFactory(postgres, mosquitto.Broker.ToString());
         await factory.SendSms(new Message("Telegram|1|hello"));
-        var id = (await Messages(factory)).Single().Id;
+        var id = (await Messages(factory)).Single().Id.ToString("N");
         using var gateway = new MqttClientFactory().CreateMqttClient();
         await gateway.ConnectAsync(new MqttClientOptionsBuilder()
             .WithConnectionUri(mosquitto.Broker)

@@ -1,3 +1,4 @@
+using CommunicationApi.Services.Slack;
 using CommunicationApi.Services.Telegram;
 using Shared.Api;
 
@@ -14,6 +15,10 @@ public static class ReceivingProviders
             case Target.Telegram:
                 var telegram = configuration.GetSection("Telegram").Get<TelegramSettings>();
                 return IsSet(telegram?.AppId) && telegram?.AppId != "0" && IsSet(telegram?.AppHash);
+            case Target.Slack:
+                var slack = configuration.GetSection("Slack").Get<SlackSettings>();
+                return IsSet(slack?.ClientId) && IsSet(slack?.ClientSecret) && IsSet(slack?.AppLevelToken)
+                    && IsSet(slack?.RedirectUrl) && IsSet(slack?.AppCallbackUrl);
             default:
                 return false;
         }

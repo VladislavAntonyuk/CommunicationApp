@@ -41,6 +41,8 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ITelegramService, TelegramService>();
 builder.Services.AddScoped<ISlackService, SlackService>();
 builder.Services.AddScoped<ITeamsService, TeamsService>();
+builder.Services.AddScoped<ISlackAuthClient, SlackAuthClient>();
+builder.Services.AddScoped<SlackLoginService>();
 builder.Services.AddScoped<IncomingSmsRouter>();
 builder.Services.AddHostedService<TelegramBackgroundService>();
 builder.Services.AddScoped<OutgoingSmsSender>();
@@ -61,10 +63,12 @@ app.MapGet("/", () => {
 });
 
 app.MapAuth();
+app.MapSlackCallback();
 
 var protectedApi = app.MapGroup("").RequireAuthorization();
 protectedApi.MapProviders();
 protectedApi.MapTelegramLogin();
+protectedApi.MapSlackLogin();
 
 using var scope = app.Services.CreateScope();
 await using var dbContext = scope.ServiceProvider.GetRequiredService<CommunicationApiDbContext>();

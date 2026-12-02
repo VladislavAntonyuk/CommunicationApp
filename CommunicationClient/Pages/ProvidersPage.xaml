@@ -47,7 +47,13 @@
                     <Button Text="{Binding LoginText}" IsVisible="{Binding ShowsLogin}" Command="{Binding LoginCommand}" />
                     <Button Text="Log out" IsVisible="{Binding ShowsLogout}" Command="{Binding LogoutCommand}" />
                 </VerticalStackLayout>
-                <Label Text="Telegram chats" FontAttributes="Bold" IsVisible="{Binding ShowsChats}" />
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowsSlack}">
+                    <Label Text="Slack account" FontAttributes="Bold" />
+                    <Label Text="{Binding SlackAccount}" />
+                    <Button Text="Connect" IsVisible="{Binding ShowsSlackConnect}" Command="{Binding ConnectSlackCommand}" />
+                    <Button Text="Disconnect" IsVisible="{Binding ShowsSlackDisconnect}" Command="{Binding DisconnectSlackCommand}" />
+                </VerticalStackLayout>
+                <Label Text="Chats" FontAttributes="Bold" IsVisible="{Binding ShowsChats}" />
                 <Label Text="{Binding ChatsStatus}" IsVisible="{Binding ChatsStatus, Converter={StaticResource IsNotEmpty}}" />
             </VerticalStackLayout>
         </CollectionView.Header>

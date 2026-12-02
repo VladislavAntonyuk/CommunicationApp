@@ -25,4 +25,13 @@ public interface ICommunicationApi
 
     [Post("/telegram/logout")]
     Task<IApiResponse<TelegramLoginStatus>> TelegramLogout();
+
+    [Get("/slack/login")]
+    Task<IApiResponse<SlackLoginStatus>> GetSlackLogin();
+
+    [Post("/slack/login")]
+    Task<IApiResponse<SlackLoginStatus>> CompleteSlackLogin([Body] SlackLoginCode body);
+
+    [Post("/slack/logout")]
+    Task<IApiResponse<SlackLoginStatus>> SlackLogout();
 }

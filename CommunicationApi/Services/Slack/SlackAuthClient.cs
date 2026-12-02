@@ -3,13 +3,11 @@ using SlackNet;
 
 namespace CommunicationApi.Services.Slack;
 
-public class SlackAuthClient(IOptions<SlackSettings> settings) : ISlackAuthClient
+public class SlackAuthClient(ISlackApiClient client, IOptions<SlackSettings> settings) : ISlackAuthClient
 {
-    private readonly ISlackApiClient _client = new SlackServiceBuilder().GetApiClient();
-
     public async Task<SlackAccount> Exchange(string code)
     {
-        var response = await _client.OAuthV2.Access(
+        var response = await client.OAuthV2.Access(
             clientId: settings.Value.ClientId,
             clientSecret: settings.Value.ClientSecret,
             code: code,
@@ -24,5 +22,5 @@ public class SlackAuthClient(IOptions<SlackSettings> settings) : ISlackAuthClien
         return new SlackAccount(teamId, userId, accessToken);
     }
 
-    public Task Revoke(string accessToken) => _client.WithAccessToken(accessToken).Auth.Revoke(false, CancellationToken.None);
+    public Task Revoke(string accessToken) => client.WithAccessToken(accessToken).Auth.Revoke(false, CancellationToken.None);
 }

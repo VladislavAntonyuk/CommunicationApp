@@ -9,6 +9,8 @@ using CommunicationApi.Services.Teams;
 using CommunicationApi.Services.Telegram;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.EntityFrameworkCore;
+using Shared.Api;
+using SlackNet.AspNetCore;
 using Silverback.Configuration;
 using Silverback.Messaging.Configuration;
 
@@ -43,6 +45,19 @@ builder.Services.AddScoped<ISlackService, SlackService>();
 builder.Services.AddScoped<ITeamsService, TeamsService>();
 builder.Services.AddScoped<ISlackAuthClient, SlackAuthClient>();
 builder.Services.AddScoped<SlackLoginService>();
+builder.Services.AddSlackNet(slack =>
+{
+    slack.RegisterEventHandler<SlackMessageHandler>();
+
+    var settings = builder.Configuration.GetSection("Slack").Get<SlackSettings>();
+    if (settings == null || !ReceivingProviders.IsConfigured(Target.Slack, builder.Configuration))
+        return;
+
+    if (settings.UseSocketMode)
+        slack.UseAppLevelToken(settings.AppLevelToken!).UseSocketMode(true);
+    else
+        slack.UseSigningSecret(settings.SigningSecret!);
+});
 builder.Services.AddScoped<IncomingSmsRouter>();
 builder.Services.AddHostedService<TelegramBackgroundService>();
 builder.Services.AddScoped<OutgoingSmsSender>();
@@ -57,6 +72,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseSlackNet();
 
 app.MapGet("/", () => {
     return "Created by DotNetChickUa. See demo video describing how to use the API: https://github.com/DotNetChickUa/CommunicationApp/blob/main/demo.mp4";

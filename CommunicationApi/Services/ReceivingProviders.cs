@@ -17,8 +17,8 @@ public static class ReceivingProviders
                 return IsSet(telegram?.AppId) && telegram?.AppId != "0" && IsSet(telegram?.AppHash);
             case Target.Slack:
                 var slack = configuration.GetSection("Slack").Get<SlackSettings>();
-                return IsSet(slack?.ClientId) && IsSet(slack?.ClientSecret) && IsSet(slack?.AppLevelToken)
-                    && IsSet(slack?.RedirectUrl) && IsSet(slack?.AppCallbackUrl);
+                return IsSet(slack?.ClientId) && IsSet(slack?.ClientSecret) && IsSet(slack?.RedirectUrl) && IsSet(slack?.AppCallbackUrl)
+                    && (slack!.UseSocketMode ? IsSet(slack.AppLevelToken) : IsSet(slack.SigningSecret));
             default:
                 return false;
         }

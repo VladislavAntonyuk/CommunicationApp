@@ -6,7 +6,7 @@ namespace CommunicationApi.Services;
 
 public static class ReceivingProviders
 {
-    public static readonly Target[] All = [Target.Telegram];
+    public static readonly Target[] All = [Target.Telegram, Target.Slack];
 
     public static bool IsConfigured(Target target, IConfiguration configuration)
     {

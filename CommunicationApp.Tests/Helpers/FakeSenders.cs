@@ -1,3 +1,4 @@
+using CommunicationApi.Services;
 using CommunicationApi.Services.Auth;
 using CommunicationApi.Services.Email;
 using CommunicationApi.Services.Slack;
@@ -25,9 +26,9 @@ public sealed class FakeSenders : IEmailService, ITelegramService, ITeamsService
 
     Task ITelegramService.Send(string recipient, string text) => Record(new SentMessage(Target.Telegram, recipient, null, text));
 
-    public List<TelegramChat> TelegramChats { get; } = [];
+    public List<ProviderChat> TelegramChats { get; } = [];
 
-    Task<List<TelegramChat>> ITelegramService.GetChats()
+    Task<List<ProviderChat>> ITelegramService.GetChats()
     {
         if (Exception != null)
             throw Exception;
@@ -38,6 +39,10 @@ public sealed class FakeSenders : IEmailService, ITelegramService, ITeamsService
     Task ITeamsService.Send(string recipient, string text) => Record(new SentMessage(Target.Teams, recipient, null, text));
 
     Task ISlackService.Send(string recipient, string text) => Record(new SentMessage(Target.Slack, recipient, null, text));
+
+    public List<ProviderChat> SlackChats { get; } = [];
+
+    Task<List<ProviderChat>> ISlackService.GetChats() => Task.FromResult(SlackChats);
 
     public List<int?> TelegramUsers { get; } = [];
 
@@ -63,6 +68,6 @@ public sealed class FakeSenders : IEmailService, ITelegramService, ITeamsService
             senders.TelegramUsers.Add(user.Id);
         }
 
-        public Task<List<TelegramChat>> GetChats() => ((ITelegramService)senders).GetChats();
+        public Task<List<ProviderChat>> GetChats() => ((ITelegramService)senders).GetChats();
     }
 }

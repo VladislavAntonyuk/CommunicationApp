@@ -1,6 +1,7 @@
 using CommunicationApi.Database;
 using CommunicationApi.Services;
 using CommunicationApi.Services.Auth;
+using CommunicationApi.Services.Slack;
 using CommunicationApi.Services.Telegram;
 using Microsoft.EntityFrameworkCore;
 using Shared.Api;
@@ -40,20 +41,24 @@ public static class ProviderEndpoints
             }).WithDescription("Switches receiving from a provider on or off.");
 
         app.MapGet("/providers/{target}/chats",
-            async (CommunicationApiDbContext dbContext, ITelegramService telegramService, ILogger<Program> logger, Target target) =>
+            async (CommunicationApiDbContext dbContext, ITelegramService telegramService, ISlackService slackService, ILogger<Program> logger, Target target) =>
             {
-                if (target != Target.Telegram)
+                if (!ReceivingProviders.All.Contains(target))
                     return Results.Problem($"Chats cannot be chosen for {target}", statusCode: StatusCodes.Status400BadRequest);
 
                 try
                 {
-                    var chats = await telegramService.GetChats();
+                    var chats = target == Target.Slack ? await slackService.GetChats() : await telegramService.GetChats();
                     var saved = await dbContext.ChatSettings
                         .Where(x => x.Target == target)
                         .ToDictionaryAsync(x => x.ChatId, x => x.Enabled);
 
                     return Results.Ok(chats.Select(x =>
                         new ChatStatus(x.Id, x.Title, x.Kind, saved.TryGetValue(x.Id, out var enabled) ? enabled : ChatDefaults.IsEnabled(x.Kind))));
+                }
+                catch (SlackLoginException ex)
+                {
+                    return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
                 }
                 catch (Exception ex)
                 {
@@ -65,7 +70,7 @@ public static class ProviderEndpoints
         app.MapPut("/providers/{target}/chats/{chatId}",
             async (CommunicationApiDbContext dbContext, ICurrentUser currentUser, Target target, string chatId, ProviderSwitch request) =>
             {
-                if (target != Target.Telegram)
+                if (!ReceivingProviders.All.Contains(target))
                     return Results.Problem($"Chats cannot be chosen for {target}", statusCode: StatusCodes.Status400BadRequest);
 
                 var setting = await dbContext.ChatSettings.AsTracking().FirstOrDefaultAsync(x => x.Target == target && x.ChatId == chatId);

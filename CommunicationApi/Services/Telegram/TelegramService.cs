@@ -17,21 +17,21 @@ internal class TelegramService(TelegramLogins logins, ICurrentUser currentUser) 
         await client.SendMessageAsync(peer, text);
     }
 
-    public async Task<List<TelegramChat>> GetChats()
+    public async Task<List<ProviderChat>> GetChats()
     {
         var client = await logins.For(currentUser.RequiredId).GetLoggedInClient();
         var dialogs = await client.Messages_GetAllDialogs();
-        var chats = new List<TelegramChat>();
+        var chats = new List<ProviderChat>();
         foreach (var dialog in dialogs.dialogs)
         {
             switch (dialogs.UserOrChat(dialog))
             {
                 case User { IsActive: true } user when !user.flags.HasFlag(User.Flags.self):
                     var name = $"{user.first_name} {user.last_name}".Trim();
-                    chats.Add(new TelegramChat(user.ID.ToString(), name.Length > 0 ? name : user.MainUsername ?? user.ID.ToString(), ChatKind.Private));
+                    chats.Add(new ProviderChat(user.ID.ToString(), name.Length > 0 ? name : user.MainUsername ?? user.ID.ToString(), ChatKind.Private));
                     break;
                 case ChatBase { IsActive: true } chat:
-                    chats.Add(new TelegramChat(chat.ID.ToString(), chat.Title, chat.IsChannel ? ChatKind.Channel : ChatKind.Group));
+                    chats.Add(new ProviderChat(chat.ID.ToString(), chat.Title, chat.IsChannel ? ChatKind.Channel : ChatKind.Group));
                     break;
             }
         }

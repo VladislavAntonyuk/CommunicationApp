@@ -5,7 +5,6 @@ namespace CommunicationApi.Services.Telegram;
 public interface ITelegramService
 {
     Task Send(string recipient, string text);
-    Task<List<TelegramChat>> GetChats();
+    Task<List<ProviderChat>> GetChats();
 }
 
-public record TelegramChat(string Id, string Title, ChatKind Kind);

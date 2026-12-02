@@ -1,23 +1,28 @@
-﻿using Microsoft.Extensions.Options;
+﻿using CommunicationApi.Database;
+using CommunicationApi.Services.Auth;
+using Microsoft.EntityFrameworkCore;
 using SlackNet;
 using SlackNet.WebApi;
 
 namespace CommunicationApi.Services.Slack;
 
-public class SlackService(IOptions<SlackSettings> settings) : ISlackService
+public class SlackService(CommunicationApiDbContext dbContext, ICurrentUser currentUser, ISlackApiClient client) : ISlackService
 {
     public async Task Send(string recipient, string text)
     {
-        var slackServices = new SlackServiceBuilder()
-            .UseApiToken(settings.Value.ApiToken);
+        var token = await dbContext.SlackLogins
+            .Where(x => x.UserId == currentUser.RequiredId)
+            .Select(x => x.AccessToken)
+            .FirstOrDefaultAsync()
+            ?? throw new SlackLoginException("Slack is not connected");
 
-        var client = slackServices.GetApiClient();
-        await client.Chat.PostMessage(new Message
+        await client.WithAccessToken(token).Chat.PostMessage(new Message
         {
-            Text = text,
-            AsUser = true,
-            
-            Channel = recipient
+            Channel = recipient,
+            Text = Escape(text)
         });
     }
+
+    private static string Escape(string text) =>
+        text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 }

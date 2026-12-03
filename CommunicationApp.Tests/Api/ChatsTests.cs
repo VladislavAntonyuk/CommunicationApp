@@ -21,6 +21,16 @@ public sealed class ChatsTests : ApiTest
     }
 
     [Fact]
+    public async Task Get_Slack_DirectMessagesOnChannelsOff()
+    {
+        Factory.Senders.SlackChats.AddRange([new ProviderChat("D1", "Olena", ChatKind.Private), new ProviderChat("C1", "#general", ChatKind.Group)]);
+
+        var chats = await Client.GetFromJsonAsync<List<ChatStatus>>("/providers/Slack/chats", TestContext.Current.CancellationToken);
+
+        Assert.Equal([new ChatStatus("D1", "Olena", ChatKind.Private, true), new ChatStatus("C1", "#general", ChatKind.Group, false)], chats);
+    }
+
+    [Fact]
     public async Task Get_NothingSaved_ReturnsChatsWithDefaults()
     {
         var chats = await Get();

@@ -28,6 +28,8 @@ public class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Progra
 
     public FakeMessagePublisher Publisher { get; } = new();
 
+    public FakeSlackAuthClient SlackAuth { get; } = new();
+
     public async Task SendSms(Message message, string phoneNumber = ClientPhoneNumber)
     {
         var user = TestTokens.SaveUser(Services, phoneNumber);
@@ -47,6 +49,10 @@ public class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Progra
         builder.UseSetting("Auth:AllowedRegions:0", "UA");
         builder.UseSetting("Auth:AllowedRegions:1", "US");
         builder.UseSetting("ConnectionStrings:CommunicationApiDb", postgres.ConnectionString(_database));
+        builder.UseSetting("Slack:ClientId", "client-id");
+        builder.UseSetting("Slack:ClientSecret", "client-secret");
+        builder.UseSetting("Slack:RedirectUrl", "https://api.test/slack/oauth/callback");
+        builder.UseSetting("Slack:SigningSecret", "signing-secret");
 
         builder.ConfigureTestServices(services =>
         {
@@ -56,6 +62,7 @@ public class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Progra
             services.AddScoped(sp => Senders.ForUser(sp.GetRequiredService<ICurrentUser>()));
             services.AddSingleton<ITeamsService>(Senders);
             services.AddSingleton<ISlackService>(Senders);
+            services.AddSingleton<ISlackAuthClient>(SlackAuth);
             services.AddSingleton<ITelegramLogin>(TelegramLogin);
         });
     }

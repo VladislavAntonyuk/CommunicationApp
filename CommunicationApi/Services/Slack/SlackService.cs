@@ -73,6 +73,6 @@ public class SlackService(CommunicationApiDbContext dbContext, ICurrentUser curr
 
     private static string? FirstSet(params string?[] values) => values.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
 
-    private static string Escape(string text) =>
+    public static string Escape(string text) =>
         text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 }

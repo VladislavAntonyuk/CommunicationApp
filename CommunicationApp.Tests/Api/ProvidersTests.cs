@@ -14,7 +14,7 @@ public sealed class ProvidersTests(PostgresFixture postgres) : ApiTest(postgres)
     {
         var providers = await Get(Client);
 
-        Assert.Equal(new[] { Target.Telegram }, providers.Select(x => x.Target).ToArray());
+        Assert.Equal(new[] { Target.Telegram, Target.Slack }, providers.Select(x => x.Target).ToArray());
         Assert.All(providers, x => Assert.True(x.Enabled));
     }
 
@@ -77,7 +77,6 @@ public sealed class ProvidersTests(PostgresFixture postgres) : ApiTest(postgres)
     }
 
     [Theory]
-    [InlineData("Slack", "Slack does not receive messages")]
     [InlineData("Email", "Email does not receive messages")]
     [InlineData("Teams", "Teams does not receive messages")]
     [InlineData("99", "99 does not receive messages")]

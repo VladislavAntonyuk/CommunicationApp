@@ -11,6 +11,7 @@ public class CommunicationApiDbContext(DbContextOptions<CommunicationApiDbContex
     public DbSet<IncomingMessage> IncomingMessages => Set<IncomingMessage>();
     public DbSet<User> Users => Set<User>();
     public DbSet<LoginCode> LoginCodes => Set<LoginCode>();
+    public DbSet<SlackLogin> SlackLogins => Set<SlackLogin>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

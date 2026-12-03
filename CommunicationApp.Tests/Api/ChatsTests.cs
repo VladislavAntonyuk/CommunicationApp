@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using CommunicationApi.Services;
 using CommunicationApi.Services.Telegram;
 using CommunicationApp.Tests.Helpers;
 using Microsoft.AspNetCore.Mvc;
@@ -13,9 +14,9 @@ public sealed class ChatsTests : ApiTest
     {
         Factory.Senders.TelegramChats.AddRange(
         [
-            new TelegramChat("1", "Olena", ChatKind.Private),
-            new TelegramChat("2", "Family", ChatKind.Group),
-            new TelegramChat("3", "News", ChatKind.Channel)
+            new ProviderChat("1", "Olena", ChatKind.Private),
+            new ProviderChat("2", "Family", ChatKind.Group),
+            new ProviderChat("3", "News", ChatKind.Channel)
         ]);
     }
 
@@ -90,8 +91,8 @@ public sealed class ChatsTests : ApiTest
     }
 
     [Theory]
-    [InlineData("Slack")]
     [InlineData("Email")]
+    [InlineData("Teams")]
     public async Task Get_ProviderWithoutChatSelection_ReturnsBadRequest(string target)
     {
         var response = await Client.GetAsync($"/providers/{target}/chats", TestContext.Current.CancellationToken);
@@ -104,7 +105,7 @@ public sealed class ChatsTests : ApiTest
     [Fact]
     public async Task Put_ProviderWithoutChatSelection_ReturnsBadRequest()
     {
-        var response = await Client.PutAsJsonAsync("/providers/Slack/chats/C1", new ProviderSwitch(true), TestContext.Current.CancellationToken);
+        var response = await Client.PutAsJsonAsync("/providers/Email/chats/C1", new ProviderSwitch(true), TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

@@ -125,6 +125,34 @@ namespace CommunicationApi.Database.Migrations
                     b.ToTable("ProviderSettings");
                 });
 
+            modelBuilder.Entity("CommunicationApi.Database.SlackLogin", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SlackUserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TeamId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("TeamId", "SlackUserId")
+                        .IsUnique();
+
+                    b.ToTable("SlackLogins");
+                });
+
             modelBuilder.Entity("CommunicationApi.Database.User", b =>
                 {
                     b.Property<int>("Id")
@@ -162,6 +190,15 @@ namespace CommunicationApi.Database.Migrations
                     b.HasOne("CommunicationApi.Database.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CommunicationApi.Database.SlackLogin", b =>
+                {
+                    b.HasOne("CommunicationApi.Database.User", null)
+                        .WithOne()
+                        .HasForeignKey("CommunicationApi.Database.SlackLogin", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

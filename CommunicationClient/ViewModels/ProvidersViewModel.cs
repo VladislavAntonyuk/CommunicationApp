@@ -8,6 +8,10 @@ namespace CommunicationClient.ViewModels;
 
 public partial class ProvidersViewModel(ICommunicationApi api, INavigationService navigation, IDialogService dialogs, AuthSession session) : ObservableObject
 {
+    private const string SlackCallbackUrl = "com.companyname.communicationclient://slack";
+
+    private readonly Dictionary<Target, List<ChatGroup>> _chats = [];
+
     [ObservableProperty]
     public partial string? Status { get; set; }
 
@@ -25,6 +29,16 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
     public partial TelegramLoginStep? TelegramStep { get; set; }
 
     [ObservableProperty]
+    public partial bool ShowsSlack { get; set; }
+
+    [ObservableProperty]
+    public partial string? SlackAccount { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsSlackConnect), nameof(ShowsSlackDisconnect))]
+    public partial bool? SlackConnected { get; set; }
+
+    [ObservableProperty]
     public partial bool ShowsChats { get; set; }
 
     [ObservableProperty]
@@ -38,6 +52,10 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
     public bool ShowsLogin => TelegramStep is not null and not TelegramLoginStep.LoggedIn;
 
     public bool ShowsLogout => TelegramStep == TelegramLoginStep.LoggedIn;
+
+    public bool ShowsSlackConnect => SlackConnected == false;
+
+    public bool ShowsSlackDisconnect => SlackConnected == true;
 
     [RelayCommand]
     private async Task Load()
@@ -59,9 +77,13 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
         var providers = response.Content;
         Providers = providers.Select(x => new ProviderRow(x, ToggleProvider)).ToList();
         Status = null;
+        ChatsStatus = null;
 
         if (providers.Any(x => x is { Target: Target.Telegram, Configured: true }))
             await LoadTelegram();
+
+        if (providers.Any(x => x is { Target: Target.Slack, Configured: true }))
+            await LoadSlack();
     }
 
     [RelayCommand]
@@ -90,11 +112,75 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
         await LoadTelegram();
     }
 
+    [RelayCommand]
+    private async Task ConnectSlack()
+    {
+        var login = await api.GetSlackLogin();
+        if (!login.IsSuccessfulWithContent)
+        {
+            SlackAccount = login.ErrorMessage;
+            return;
+        }
+
+        if (login.Content.SignInUrl is not { } signInUrl)
+        {
+            await LoadSlack();
+            return;
+        }
+
+        WebAuthenticatorResult result;
+        try
+        {
+            result = await WebAuthenticator.Default.AuthenticateAsync(new Uri(signInUrl), new Uri(SlackCallbackUrl));
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (result.Properties.TryGetValue("error", out var error))
+        {
+            SlackAccount = error == "access_denied" ? "Slack sign-in was cancelled" : $"Slack sign-in failed: {error}";
+            return;
+        }
+
+        if (!result.Properties.TryGetValue("code", out var code) || !result.Properties.TryGetValue("state", out var state))
+        {
+            SlackAccount = "Slack did not return a sign-in code";
+            return;
+        }
+
+        var response = await api.CompleteSlackLogin(new SlackLoginCode(code, state));
+        if (!response.IsSuccessful)
+        {
+            SlackAccount = response.ErrorMessage;
+            return;
+        }
+
+        await LoadSlack();
+    }
+
+    [RelayCommand]
+    private async Task DisconnectSlack()
+    {
+        if (!await dialogs.Confirm("Slack", "Disconnect Slack on the server?", "Disconnect", "Cancel"))
+            return;
+
+        var response = await api.SlackLogout();
+        if (!response.IsSuccessful)
+        {
+            SlackAccount = response.ErrorMessage;
+            return;
+        }
+
+        await LoadSlack();
+    }
+
     private async Task LoadTelegram()
     {
         ShowsTelegram = true;
         TelegramStep = null;
-        HideChats();
+        SetChats(Target.Telegram, null);
         TelegramAccount = "Loading...";
         var response = await api.GetTelegramLogin();
         if (!response.IsSuccessfulWithContent)
@@ -113,37 +199,58 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
         TelegramStep = status.Step;
 
         if (TelegramStep == TelegramLoginStep.LoggedIn)
-            await LoadChats();
+            await LoadChats(Target.Telegram);
     }
 
-    private void HideChats()
+    private async Task LoadSlack()
     {
-        ChatGroups = null;
-        ShowsChats = false;
-        ChatsStatus = null;
-    }
-
-    private async Task LoadChats()
-    {
-        ShowsChats = true;
-        ChatsStatus = "Loading...";
-        var response = await api.GetChats(Target.Telegram);
+        ShowsSlack = true;
+        SlackConnected = null;
+        SetChats(Target.Slack, null);
+        SlackAccount = "Loading...";
+        var response = await api.GetSlackLogin();
         if (!response.IsSuccessfulWithContent)
         {
-            ChatsStatus = response.ErrorMessage;
+            SlackAccount = response.ErrorMessage;
+            return;
+        }
+
+        SlackConnected = response.Content.LoggedIn;
+        SlackAccount = SlackConnected == true ? "Connected" : "Not connected";
+
+        if (SlackConnected == true)
+            await LoadChats(Target.Slack);
+    }
+
+    private async Task LoadChats(Target target)
+    {
+        var response = await api.GetChats(target);
+        if (!response.IsSuccessfulWithContent)
+        {
+            ChatsStatus = $"{target} chats: {response.ErrorMessage}";
             return;
         }
 
         var chats = response.Content;
-        ChatGroups = new[]
+        SetChats(target, new[]
             {
-                new ChatGroup("Private chats", chats.Where(x => x.Kind == ChatKind.Private), ToggleChat),
-                new ChatGroup("Groups", chats.Where(x => x.Kind == ChatKind.Group), ToggleChat),
-                new ChatGroup("Channels", chats.Where(x => x.Kind == ChatKind.Channel), ToggleChat)
+                new ChatGroup($"{target} · Private chats", target, chats.Where(x => x.Kind == ChatKind.Private), ToggleChat),
+                new ChatGroup($"{target} · Groups", target, chats.Where(x => x.Kind == ChatKind.Group), ToggleChat),
+                new ChatGroup($"{target} · Channels", target, chats.Where(x => x.Kind == ChatKind.Channel), ToggleChat)
             }
             .Where(x => x.Count > 0)
-            .ToList();
-        ChatsStatus = chats.Count == 0 ? "No chats" : null;
+            .ToList());
+    }
+
+    private void SetChats(Target target, List<ChatGroup>? groups)
+    {
+        if (groups == null)
+            _chats.Remove(target);
+        else
+            _chats[target] = groups;
+
+        ChatGroups = _chats.OrderBy(x => x.Key).SelectMany(x => x.Value).ToList();
+        ShowsChats = ChatGroups.Count > 0;
     }
 
     private async Task ToggleProvider(ProviderRow row)
@@ -163,7 +270,7 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
     private async Task ToggleChat(ChatRow row)
     {
         var enabled = row.Enabled = !row.Enabled;
-        var response = await api.SetChat(Target.Telegram, row.ChatId, new ProviderSwitch(enabled));
+        var response = await api.SetChat(row.Target, row.ChatId, new ProviderSwitch(enabled));
         if (response.IsSuccessful)
         {
             ChatsStatus = null;
@@ -188,14 +295,15 @@ public partial class ProviderRow(ProviderStatus status, Func<ProviderRow, Task> 
     private Task Toggle() => toggle(this);
 }
 
-public class ChatGroup(string title, IEnumerable<ChatStatus> chats, Func<ChatRow, Task> toggle)
-    : List<ChatRow>(chats.Select(x => new ChatRow(x, toggle)))
+public class ChatGroup(string title, Target target, IEnumerable<ChatStatus> chats, Func<ChatRow, Task> toggle)
+    : List<ChatRow>(chats.Select(x => new ChatRow(x, target, toggle)))
 {
     public string Title { get; } = title;
 }
 
-public partial class ChatRow(ChatStatus status, Func<ChatRow, Task> toggle) : ObservableObject
+public partial class ChatRow(ChatStatus status, Target target, Func<ChatRow, Task> toggle) : ObservableObject
 {
+    public Target Target { get; } = target;
     public string ChatId { get; } = status.ChatId;
     public string Title { get; } = status.Title;
 

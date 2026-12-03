@@ -9,7 +9,7 @@ public sealed class IncomingSmsRouterTests
 {
     private readonly FakeSenders _senders = new();
 
-    private IncomingSmsRouter Router => new(_senders);
+    private IncomingSmsRouter Router => new(_senders, _senders);
 
     [Theory]
     [InlineData("Telegram|123|hello", "hello")]
@@ -29,9 +29,8 @@ public sealed class IncomingSmsRouterTests
     [InlineData("hello", "Unknown target 'hello'")]
     [InlineData("Viber|123|hello", "Unknown target 'Viber'")]
     [InlineData("3|general|hello", "Unknown target '3'")]
-    [InlineData("Slack|#general|hello", "Only Telegram is supported for now")]
-    [InlineData("Teams|19:abc@thread.v2|hello", "Only Telegram is supported for now")]
-    [InlineData("Email|a@b.c|Subject|Body", "Only Telegram is supported for now")]
+    [InlineData("Teams|19:abc@thread.v2|hello", "Only Telegram and Slack are supported for now")]
+    [InlineData("Email|a@b.c|Subject|Body", "Only Telegram and Slack are supported for now")]
     [InlineData("Telegram|123", "Expected Telegram|recipient|text")]
     [InlineData("Telegram|someone|hello", "Telegram recipient must be a numeric chat id")]
     [InlineData("Telegram||hello", "Telegram recipient must be a numeric chat id")]

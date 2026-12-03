@@ -1,7 +1,10 @@
 using CommunicationApi.Services;
+using CommunicationApi.Services.Slack;
 using CommunicationApi.Services.Telegram;
 using CommunicationApp.Tests.Helpers;
 using Shared.Api;
+using SlackNet;
+using SlackNet.WebApi;
 
 namespace CommunicationApp.Tests.Api;
 
@@ -57,6 +60,35 @@ public sealed class IncomingSmsRouterTests
         var exception = await Assert.ThrowsAsync<PermanentSendException>(() => Router.Send("Telegram|123|hello"));
 
         Assert.Same(error, exception.InnerException);
+    }
+
+    [Fact]
+    public async Task Send_Slack_PassesChannelAndTextToSlack()
+    {
+        await Router.Send("Slack|C1|hello");
+
+        Assert.Equal([new SentMessage(Target.Slack, "C1", null, "hello")], _senders.Sent);
+    }
+
+    [Theory]
+    [InlineData("channel_not_found", true)]
+    [InlineData("token_revoked", true)]
+    [InlineData("internal_error", false)]
+    public async Task Send_SlackError_IsPermanentUnlessTemporary(string error, bool permanent)
+    {
+        _senders.Exception = new SlackException(new ErrorResponse { Error = error });
+
+        var exception = await Record.ExceptionAsync(() => Router.Send("Slack|C1|hello"));
+
+        Assert.IsType(permanent ? typeof(PermanentSendException) : typeof(SlackException), exception);
+    }
+
+    [Fact]
+    public async Task Send_SlackNotConnected_IsPermanent()
+    {
+        _senders.Exception = new SlackLoginException("Slack is not connected");
+
+        await Assert.ThrowsAsync<PermanentSendException>(() => Router.Send("Slack|C1|hello"));
     }
 
     [Fact]

@@ -15,7 +15,7 @@ var database = builder.AddPostgres("Postgres")
     .WithDataVolume()
     .AddDatabase("CommunicationApiDb");
 
-builder.AddProject<Projects.CommunicationApi>("api")
+builder.AddDotnetProject("api", "../CommunicationApi/CommunicationApi.csproj")
     .WithReference(broker)
     .WaitFor(broker)
     .WithReference(database)

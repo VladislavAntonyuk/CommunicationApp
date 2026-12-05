@@ -14,15 +14,9 @@ public sealed class FakeSenders : IEmailService, ITelegramService, ITeamsService
 {
     public List<SentMessage> Sent { get; } = [];
 
-    public string? EmailStatus { get; set; } = "success";
-
     public Exception? Exception { get; set; }
 
-    Task<string?> IEmailService.Send(string recipient, string subject, string text)
-    {
-        Record(new SentMessage(Target.Email, recipient, subject, text));
-        return Task.FromResult(EmailStatus);
-    }
+    Task IEmailService.Send(string recipient, string subject, string text) => Record(new SentMessage(Target.Email, recipient, subject, text));
 
     Task ITelegramService.Send(string recipient, string text) => Record(new SentMessage(Target.Telegram, recipient, null, text));
 

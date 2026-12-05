@@ -7,8 +7,10 @@ using CommunicationApi.Services.Messaging;
 using CommunicationApi.Services.Slack;
 using CommunicationApi.Services.Teams;
 using CommunicationApi.Services.Telegram;
+using Mailjet.Client;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Shared.Api;
 using SlackNet.AspNetCore;
 using Silverback.Configuration;
@@ -39,6 +41,12 @@ builder.Services.AddSilverback()
     .AddScopedSubscriber<SmsAckSubscriber>()
     .AddScopedSubscriber<IncomingSmsSubscriber>()
     .AddScopedErrorPolicyCallback<IncomingSmsSkipRecorder>();
+builder.Services.AddHttpClient<IMailjetClient, MailjetClient>((services, client) =>
+{
+    var settings = services.GetRequiredService<IOptions<EmailSettings>>().Value;
+    client.SetDefaultSettings();
+    client.UseBasicAuthentication(settings.ApiKey, settings.ApiSecret);
+});
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ITelegramService, TelegramService>();
 builder.Services.AddScoped<ISlackService, SlackService>();

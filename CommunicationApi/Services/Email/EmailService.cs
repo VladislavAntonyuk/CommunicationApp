@@ -1,15 +1,14 @@
 ﻿using Mailjet.Client;
+using Mailjet.Client.Exceptions;
 using Mailjet.Client.TransactionalEmails;
 using Microsoft.Extensions.Options;
 
 namespace CommunicationApi.Services.Email;
 
-internal class EmailService(IOptions<EmailSettings> options) : IEmailService
+internal class EmailService(IMailjetClient client, IOptions<EmailSettings> options) : IEmailService
 {
-    public async Task<string?> Send(string recipient, string subject, string text)
+    public async Task Send(string recipient, string subject, string text)
     {
-        MailjetClient client = new MailjetClient(options.Value.ApiKey, options.Value.ApiSecret);
-
         var email = new TransactionalEmailBuilder()
             .WithFrom(new SendContact(options.Value.FromEmail))
             .WithSubject(subject)
@@ -19,6 +18,8 @@ internal class EmailService(IOptions<EmailSettings> options) : IEmailService
 
         var response = await client.SendTransactionalEmailAsync(email);
 
-        return response.Messages.Length > 0 ? response.Messages[0].Status : "Email is not sent";
+        var error = response.Messages?.FirstOrDefault()?.Errors?.FirstOrDefault();
+        if (error != null)
+            throw new MailjetServerException(error.ErrorMessage) { HttpCode = error.StatusCode };
     }
 }

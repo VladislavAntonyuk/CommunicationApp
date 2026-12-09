@@ -43,6 +43,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDialogService, ShellDialogService>();
         builder.Services.AddTransientWithShellRoute<LoginPage, LoginViewModel>(nameof(LoginPage));
         builder.Services.AddTransient<ProvidersPage, ProvidersViewModel>();
+        builder.Services.AddTransientWithShellRoute<ProviderPage, ProviderViewModel>(nameof(ProviderPage));
         builder.Services.AddTransientWithShellRoute<TelegramLoginPage, TelegramLoginViewModel>(nameof(TelegramLoginPage));
 
 #if DEBUG

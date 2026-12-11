@@ -6,7 +6,14 @@
              xmlns:viewModels="clr-namespace:CommunicationClient.ViewModels"
              x:Class="CommunicationClient.Pages.LoginPage"
              x:DataType="viewModels:LoginViewModel"
+             x:Name="page"
              Shell.PresentationMode="ModalAnimated">
+
+    <ContentPage.Behaviors>
+        <toolkit:StatusBarBehavior StatusBarColor="{Binding BackgroundColor, Source={x:Reference page}, x:DataType=ContentPage}"
+                                   StatusBarStyle="{Binding BackgroundColor, Source={x:Reference page}, x:DataType=ContentPage, Converter={StaticResource StatusBarStyleForColor}}"
+                                   ApplyOn="OnPageNavigatedTo" />
+    </ContentPage.Behaviors>
 
     <Shell.BackButtonBehavior>
         <BackButtonBehavior IsEnabled="False" IsVisible="False" />

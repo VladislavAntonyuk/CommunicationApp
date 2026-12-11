@@ -11,8 +11,8 @@
              Title="Providers">
 
     <ContentPage.Behaviors>
-        <toolkit:StatusBarBehavior StatusBarColor="{AppThemeBinding Light={StaticResource SettingsBackground}, Dark={StaticResource Gray950}}"
-                                   StatusBarStyle="{AppThemeBinding Light=DarkContent, Dark=LightContent}"
+        <toolkit:StatusBarBehavior StatusBarColor="{Binding BackgroundColor, Source={x:Reference page}, x:DataType=ContentPage}"
+                                   StatusBarStyle="{Binding BackgroundColor, Source={x:Reference page}, x:DataType=ContentPage, Converter={StaticResource StatusBarStyleForColor}}"
                                    ApplyOn="OnPageNavigatedTo" />
         <toolkit:EventToCommandBehavior EventName="Appearing"
                                         BindingContext="{Binding BindingContext, Source={x:Reference page}, x:DataType=ContentPage}"

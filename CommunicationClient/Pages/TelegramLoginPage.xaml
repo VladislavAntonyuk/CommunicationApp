@@ -11,7 +11,9 @@
              Title="Telegram login">
 
     <ContentPage.Behaviors>
-        <toolkit:StatusBarBehavior StatusBarColor="{StaticResource Primary}" StatusBarStyle="LightContent" ApplyOn="OnPageNavigatedTo" />
+        <toolkit:StatusBarBehavior StatusBarColor="{Binding BackgroundColor, Source={x:Reference page}, x:DataType=ContentPage}"
+                                   StatusBarStyle="{Binding BackgroundColor, Source={x:Reference page}, x:DataType=ContentPage, Converter={StaticResource StatusBarStyleForColor}}"
+                                   ApplyOn="OnPageNavigatedTo" />
         <toolkit:EventToCommandBehavior EventName="Appearing"
                                         BindingContext="{Binding BindingContext, Source={x:Reference page}, x:DataType=ContentPage}"
                                         Command="{Binding LoadCommand}" />

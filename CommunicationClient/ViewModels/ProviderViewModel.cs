@@ -11,6 +11,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
     private const string SlackCallbackUrl = "com.companyname.communicationclient://slack";
 
     private Target? _target;
+    private bool _loaded;
 
     [ObservableProperty]
     public partial string? Title { get; set; }
@@ -71,6 +72,9 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
     public partial bool IsRefreshing { get; set; }
 
     [RelayCommand]
+    private void Refresh() => IsRefreshing = true;
+
+    [RelayCommand]
     private async Task Load()
     {
         try
@@ -78,7 +82,8 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             if (_target is not { } target)
                 return;
 
-            Status = "Loading...";
+            if (!_loaded)
+                Status = "Loading...";
             var response = await api.GetProviders();
             if (!response.IsSuccessfulWithContent)
             {
@@ -93,14 +98,16 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
                 return;
             }
 
+            _loaded = true;
             Configured = provider.Configured;
             Enabled = provider.Enabled;
             Status = Configured ? null : $"{target} is not set up on the server";
-            ChatsStatus = null;
-            ChatGroups = null;
 
             if (!Configured)
+            {
+                ClearChats();
                 return;
+            }
 
             if (target == Target.Telegram)
                 await LoadTelegram();
@@ -217,9 +224,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
     private async Task LoadTelegram()
     {
         ShowsTelegram = true;
-        TelegramStep = null;
-        ChatGroups = null;
-        Account = "Loading...";
+        Account ??= "Loading...";
         var response = await api.GetTelegramLogin();
         if (!response.IsSuccessfulWithContent)
         {
@@ -238,14 +243,14 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
 
         if (TelegramStep == TelegramLoginStep.LoggedIn)
             await LoadChats(Target.Telegram);
+        else
+            ClearChats();
     }
 
     private async Task LoadSlack()
     {
         ShowsSlack = true;
-        SlackConnected = null;
-        ChatGroups = null;
-        Account = "Loading...";
+        Account ??= "Loading...";
         var response = await api.GetSlackLogin();
         if (!response.IsSuccessfulWithContent)
         {
@@ -258,6 +263,14 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
 
         if (SlackConnected == true)
             await LoadChats(Target.Slack);
+        else
+            ClearChats();
+    }
+
+    private void ClearChats()
+    {
+        ChatGroups = null;
+        ChatsStatus = null;
     }
 
     private async Task LoadChats(Target target)
@@ -278,6 +291,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             }
             .Where(x => x.Count > 0)
             .ToList();
+        ChatsStatus = null;
     }
 
     private async Task ToggleChat(ChatRow row)

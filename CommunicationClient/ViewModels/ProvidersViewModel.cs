@@ -18,6 +18,9 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
     public partial bool IsRefreshing { get; set; }
 
     [RelayCommand]
+    private void Refresh() => IsRefreshing = true;
+
+    [RelayCommand]
     private async Task Load()
     {
         try
@@ -28,7 +31,8 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
                 return;
             }
 
-            Status = "Loading...";
+            if (Providers.Count == 0)
+                Status = "Loading...";
             var response = await api.GetProviders();
             if (!response.IsSuccessfulWithContent)
             {

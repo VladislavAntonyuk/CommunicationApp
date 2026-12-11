@@ -20,7 +20,7 @@
     </ContentPage.Behaviors>
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Refresh" Order="Secondary" Command="{Binding LoadCommand}" />
+        <ToolbarItem Text="Refresh" Order="Secondary" Command="{Binding RefreshCommand}" />
     </ContentPage.ToolbarItems>
 
     <ContentPage.Resources>

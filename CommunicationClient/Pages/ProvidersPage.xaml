@@ -21,38 +21,41 @@
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Sign out" Command="{Binding SignOutCommand}" />
+        <ToolbarItem Text="Refresh" Order="Secondary" Command="{Binding RefreshCommand}" />
     </ContentPage.ToolbarItems>
 
     <ContentPage.Resources>
         <toolkit:IsStringNotNullOrEmptyConverter x:Key="IsNotEmpty" />
     </ContentPage.Resources>
 
-    <CollectionView ItemsSource="{Binding Providers}" Margin="16,0">
-        <CollectionView.Header>
-            <VerticalStackLayout Spacing="8" Padding="0,16,0,8">
-                <Label Text="Receive messages from" FontAttributes="Bold" Padding="20,0" />
-                <Label Text="{Binding Status}" Padding="20,0" IsVisible="{Binding Status, Converter={StaticResource IsNotEmpty}}" />
-            </VerticalStackLayout>
-        </CollectionView.Header>
-        <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="viewModels:ProviderRow">
-                <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,2">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="{Binding Corners}" />
-                    </Border.StrokeShape>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding OpenCommand}" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="*,Auto">
-                        <VerticalStackLayout>
-                            <Label Text="{Binding Title}" FontSize="16" />
-                            <Label Text="{Binding Subtitle}" TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
-                        </VerticalStackLayout>
-                        <Label Grid.Column="1" Text="›" FontSize="20" VerticalOptions="Center" IsVisible="{Binding Configured}" />
-                    </Grid>
-                </Border>
-            </DataTemplate>
-        </CollectionView.ItemTemplate>
-    </CollectionView>
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
+        <CollectionView ItemsSource="{Binding Providers}" Margin="16,0">
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="8" Padding="0,16,0,8">
+                    <Label Text="Receive messages from" FontAttributes="Bold" Padding="20,0" />
+                    <Label Text="{Binding Status}" Padding="20,0" IsVisible="{Binding Status, Converter={StaticResource IsNotEmpty}}" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="viewModels:ProviderRow">
+                    <Border Style="{StaticResource SettingsCard}" Margin="0,0,0,2">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="{Binding Corners}" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Title}" FontSize="16" />
+                                <Label Text="{Binding Subtitle}" TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" VerticalOptions="Center" IsVisible="{Binding Configured}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
 
 </ContentPage>

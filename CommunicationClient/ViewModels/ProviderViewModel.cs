@@ -11,6 +11,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
     private const string SlackCallbackUrl = "com.companyname.communicationclient://slack";
 
     private Target? _target;
+    private bool _loaded;
 
     [ObservableProperty]
     public partial string? Title { get; set; }
@@ -67,40 +68,56 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         }
     }
 
+    [ObservableProperty]
+    public partial bool IsRefreshing { get; set; }
+
+    [RelayCommand]
+    private void Refresh() => IsRefreshing = true;
+
     [RelayCommand]
     private async Task Load()
     {
-        if (_target is not { } target)
-            return;
-
-        Status = "Loading...";
-        var response = await api.GetProviders();
-        if (!response.IsSuccessfulWithContent)
+        try
         {
-            Status = response.ErrorMessage;
-            return;
-        }
+            if (_target is not { } target)
+                return;
 
-        var provider = response.Content.FirstOrDefault(x => x.Target == target);
-        if (provider == null)
+            if (!_loaded)
+                Status = "Loading...";
+            var response = await api.GetProviders();
+            if (!response.IsSuccessfulWithContent)
+            {
+                Status = response.ErrorMessage;
+                return;
+            }
+
+            var provider = response.Content.FirstOrDefault(x => x.Target == target);
+            if (provider == null)
+            {
+                Status = $"{target} does not receive messages";
+                return;
+            }
+
+            _loaded = true;
+            Configured = provider.Configured;
+            Enabled = provider.Enabled;
+            Status = Configured ? null : $"{target} is not set up on the server";
+
+            if (!Configured)
+            {
+                ClearChats();
+                return;
+            }
+
+            if (target == Target.Telegram)
+                await LoadTelegram();
+            else if (target == Target.Slack)
+                await LoadSlack();
+        }
+        finally
         {
-            Status = $"{target} does not receive messages";
-            return;
+            IsRefreshing = false;
         }
-
-        Configured = provider.Configured;
-        Enabled = provider.Enabled;
-        Status = Configured ? null : $"{target} is not set up on the server";
-        ChatsStatus = null;
-        ChatGroups = null;
-
-        if (!Configured)
-            return;
-
-        if (target == Target.Telegram)
-            await LoadTelegram();
-        else if (target == Target.Slack)
-            await LoadSlack();
     }
 
     [RelayCommand(CanExecute = nameof(Configured))]
@@ -207,9 +224,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
     private async Task LoadTelegram()
     {
         ShowsTelegram = true;
-        TelegramStep = null;
-        ChatGroups = null;
-        Account = "Loading...";
+        Account ??= "Loading...";
         var response = await api.GetTelegramLogin();
         if (!response.IsSuccessfulWithContent)
         {
@@ -228,14 +243,14 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
 
         if (TelegramStep == TelegramLoginStep.LoggedIn)
             await LoadChats(Target.Telegram);
+        else
+            ClearChats();
     }
 
     private async Task LoadSlack()
     {
         ShowsSlack = true;
-        SlackConnected = null;
-        ChatGroups = null;
-        Account = "Loading...";
+        Account ??= "Loading...";
         var response = await api.GetSlackLogin();
         if (!response.IsSuccessfulWithContent)
         {
@@ -248,6 +263,14 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
 
         if (SlackConnected == true)
             await LoadChats(Target.Slack);
+        else
+            ClearChats();
+    }
+
+    private void ClearChats()
+    {
+        ChatGroups = null;
+        ChatsStatus = null;
     }
 
     private async Task LoadChats(Target target)
@@ -268,6 +291,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             }
             .Where(x => x.Count > 0)
             .ToList();
+        ChatsStatus = null;
     }
 
     private async Task ToggleChat(ChatRow row)

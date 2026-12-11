@@ -19,72 +19,78 @@
                                         Command="{Binding LoadCommand}" />
     </ContentPage.Behaviors>
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Refresh" Order="Secondary" Command="{Binding RefreshCommand}" />
+    </ContentPage.ToolbarItems>
+
     <ContentPage.Resources>
         <toolkit:IsStringNotNullOrEmptyConverter x:Key="IsNotEmpty" />
     </ContentPage.Resources>
 
-    <CollectionView ItemsSource="{Binding ChatGroups}" IsGrouped="True" Margin="16,0">
-        <CollectionView.Header>
-            <VerticalStackLayout Spacing="8" Padding="0,16,0,0">
-                <Border Style="{StaticResource MainSwitchBar}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding ToggleEnabledCommand}" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <Label Text="Receive messages" Style="{StaticResource MainSwitchLabel}" />
-                        <Switch Grid.Column="1" Style="{StaticResource MainSwitch}" IsToggled="{Binding Enabled, Mode=OneWay}" IsEnabled="{Binding Configured}" InputTransparent="True" />
-                    </Grid>
-                </Border>
-                <Label Text="{Binding Status}" Margin="20,0" IsVisible="{Binding Status, Converter={StaticResource IsNotEmpty}}" />
-                <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowsTelegram}">
-                    <Label Text="Account" FontAttributes="Bold" Padding="20,16,0,0" />
-                    <Border Style="{StaticResource SettingsCard}">
-                        <VerticalStackLayout Spacing="12">
-                            <Label Text="{Binding Account}" />
-                            <Button Text="{Binding LoginText}" IsVisible="{Binding ShowsLogin}" Command="{Binding LoginCommand}" />
-                            <Button Text="Log out" IsVisible="{Binding ShowsLogout}" Command="{Binding LogoutCommand}" />
-                        </VerticalStackLayout>
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
+        <CollectionView ItemsSource="{Binding ChatGroups}" IsGrouped="True" Margin="16,0">
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="8" Padding="0,16,0,0">
+                    <Border Style="{StaticResource MainSwitchBar}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleEnabledCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label Text="Receive messages" Style="{StaticResource MainSwitchLabel}" />
+                            <Switch Grid.Column="1" Style="{StaticResource MainSwitch}" IsToggled="{Binding Enabled, Mode=OneWay}" IsEnabled="{Binding Configured}" InputTransparent="True" />
+                        </Grid>
                     </Border>
+                    <Label Text="{Binding Status}" Margin="20,0" IsVisible="{Binding Status, Converter={StaticResource IsNotEmpty}}" />
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowsTelegram}">
+                        <Label Text="Account" FontAttributes="Bold" Padding="20,16,0,0" />
+                        <Border Style="{StaticResource SettingsCard}">
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="{Binding Account}" />
+                                <Button Text="{Binding LoginText}" IsVisible="{Binding ShowsLogin}" Command="{Binding LoginCommand}" />
+                                <Button Text="Log out" IsVisible="{Binding ShowsLogout}" Command="{Binding LogoutCommand}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowsSlack}">
+                        <Label Text="Account" FontAttributes="Bold" Padding="20,16,0,0" />
+                        <Border Style="{StaticResource SettingsCard}">
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="{Binding Account}" />
+                                <Button Text="Connect" IsVisible="{Binding ShowsSlackConnect}" Command="{Binding ConnectSlackCommand}" />
+                                <Button Text="Disconnect" IsVisible="{Binding ShowsSlackDisconnect}" Command="{Binding DisconnectSlackCommand}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                    <Label Text="{Binding ChatsStatus}" Margin="20,0" IsVisible="{Binding ChatsStatus, Converter={StaticResource IsNotEmpty}}" />
                 </VerticalStackLayout>
-                <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowsSlack}">
-                    <Label Text="Account" FontAttributes="Bold" Padding="20,16,0,0" />
-                    <Border Style="{StaticResource SettingsCard}">
-                        <VerticalStackLayout Spacing="12">
-                            <Label Text="{Binding Account}" />
-                            <Button Text="Connect" IsVisible="{Binding ShowsSlackConnect}" Command="{Binding ConnectSlackCommand}" />
-                            <Button Text="Disconnect" IsVisible="{Binding ShowsSlackDisconnect}" Command="{Binding DisconnectSlackCommand}" />
-                        </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="viewModels:ChatGroup">
+                    <Label Text="{Binding Title}" FontAttributes="Bold" Padding="20,24,0,8" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="viewModels:ChatRow">
+                    <Border Style="{StaticResource SettingsCard}" Padding="20,4" Margin="0,0,0,2">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="{Binding Corners}" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label Text="{Binding Title}" LineBreakMode="TailTruncation" VerticalOptions="Center"
+                                   IsEnabled="{Binding Enabled, Source={RelativeSource AncestorType={x:Type viewModels:ProviderViewModel}}, x:DataType=viewModels:ProviderViewModel}" />
+                            <Switch Grid.Column="1" IsToggled="{Binding Enabled, Mode=OneWay}" InputTransparent="True"
+                                    IsEnabled="{Binding Enabled, Source={RelativeSource AncestorType={x:Type viewModels:ProviderViewModel}}, x:DataType=viewModels:ProviderViewModel}" />
+                        </Grid>
                     </Border>
-                </VerticalStackLayout>
-                <Label Text="{Binding ChatsStatus}" Margin="20,0" IsVisible="{Binding ChatsStatus, Converter={StaticResource IsNotEmpty}}" />
-            </VerticalStackLayout>
-        </CollectionView.Header>
-        <CollectionView.GroupHeaderTemplate>
-            <DataTemplate x:DataType="viewModels:ChatGroup">
-                <Label Text="{Binding Title}" FontAttributes="Bold" Padding="20,24,0,8" />
-            </DataTemplate>
-        </CollectionView.GroupHeaderTemplate>
-        <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="viewModels:ChatRow">
-                <Border Style="{StaticResource SettingsCard}" Padding="20,4" Margin="0,0,0,2">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="{Binding Corners}" />
-                    </Border.StrokeShape>
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding ToggleCommand}" />
-                    </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <Label Text="{Binding Title}" LineBreakMode="TailTruncation" VerticalOptions="Center"
-                               IsEnabled="{Binding Enabled, Source={RelativeSource AncestorType={x:Type viewModels:ProviderViewModel}}, x:DataType=viewModels:ProviderViewModel}" />
-                        <Switch Grid.Column="1" IsToggled="{Binding Enabled, Mode=OneWay}" InputTransparent="True"
-                                IsEnabled="{Binding Enabled, Source={RelativeSource AncestorType={x:Type viewModels:ProviderViewModel}}, x:DataType=viewModels:ProviderViewModel}" />
-                    </Grid>
-                </Border>
-            </DataTemplate>
-        </CollectionView.ItemTemplate>
-        <CollectionView.Footer>
-            <ContentView HeightRequest="16" />
-        </CollectionView.Footer>
-    </CollectionView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <ContentView HeightRequest="16" />
+            </CollectionView.Footer>
+        </CollectionView>
+    </RefreshView>
 
 </ContentPage>

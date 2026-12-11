@@ -14,26 +14,40 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
     [ObservableProperty]
     public partial List<ProviderRow> Providers { get; set; } = [];
 
+    [ObservableProperty]
+    public partial bool IsRefreshing { get; set; }
+
+    [RelayCommand]
+    private void Refresh() => IsRefreshing = true;
+
     [RelayCommand]
     private async Task Load()
     {
-        if (!await session.IsLoggedIn())
+        try
         {
-            await navigation.GoTo(nameof(LoginPage));
-            return;
-        }
+            if (!await session.IsLoggedIn())
+            {
+                await navigation.GoTo(nameof(LoginPage));
+                return;
+            }
 
-        Status = "Loading...";
-        var response = await api.GetProviders();
-        if (!response.IsSuccessfulWithContent)
+            if (Providers.Count == 0)
+                Status = "Loading...";
+            var response = await api.GetProviders();
+            if (!response.IsSuccessfulWithContent)
+            {
+                Status = response.ErrorMessage;
+                return;
+            }
+
+            var providers = response.Content;
+            Providers = providers.Select((x, i) => new ProviderRow(x, RowCorners.For(i, providers.Count), Open)).ToList();
+            Status = null;
+        }
+        finally
         {
-            Status = response.ErrorMessage;
-            return;
+            IsRefreshing = false;
         }
-
-        var providers = response.Content;
-        Providers = providers.Select((x, i) => new ProviderRow(x, RowCorners.For(i, providers.Count), Open)).ToList();
-        Status = null;
     }
 
     [RelayCommand]

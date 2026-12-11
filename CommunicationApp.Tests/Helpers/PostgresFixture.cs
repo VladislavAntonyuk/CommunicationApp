@@ -5,7 +5,7 @@ namespace CommunicationApp.Tests.Helpers;
 
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18.3").Build();
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18.6").Build();
 
     public string ConnectionString(string database)
     {

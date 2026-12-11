@@ -67,40 +67,50 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         }
     }
 
+    [ObservableProperty]
+    public partial bool IsRefreshing { get; set; }
+
     [RelayCommand]
     private async Task Load()
     {
-        if (_target is not { } target)
-            return;
-
-        Status = "Loading...";
-        var response = await api.GetProviders();
-        if (!response.IsSuccessfulWithContent)
+        try
         {
-            Status = response.ErrorMessage;
-            return;
-        }
+            if (_target is not { } target)
+                return;
 
-        var provider = response.Content.FirstOrDefault(x => x.Target == target);
-        if (provider == null)
+            Status = "Loading...";
+            var response = await api.GetProviders();
+            if (!response.IsSuccessfulWithContent)
+            {
+                Status = response.ErrorMessage;
+                return;
+            }
+
+            var provider = response.Content.FirstOrDefault(x => x.Target == target);
+            if (provider == null)
+            {
+                Status = $"{target} does not receive messages";
+                return;
+            }
+
+            Configured = provider.Configured;
+            Enabled = provider.Enabled;
+            Status = Configured ? null : $"{target} is not set up on the server";
+            ChatsStatus = null;
+            ChatGroups = null;
+
+            if (!Configured)
+                return;
+
+            if (target == Target.Telegram)
+                await LoadTelegram();
+            else if (target == Target.Slack)
+                await LoadSlack();
+        }
+        finally
         {
-            Status = $"{target} does not receive messages";
-            return;
+            IsRefreshing = false;
         }
-
-        Configured = provider.Configured;
-        Enabled = provider.Enabled;
-        Status = Configured ? null : $"{target} is not set up on the server";
-        ChatsStatus = null;
-        ChatGroups = null;
-
-        if (!Configured)
-            return;
-
-        if (target == Target.Telegram)
-            await LoadTelegram();
-        else if (target == Target.Slack)
-            await LoadSlack();
     }
 
     [RelayCommand(CanExecute = nameof(Configured))]

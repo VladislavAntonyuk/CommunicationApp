@@ -41,6 +41,7 @@ public static class MauiProgram
             .AddHttpMessageHandler<AuthHandler>();
         builder.Services.AddSingleton<INavigationService, ShellNavigationService>();
         builder.Services.AddSingleton<IDialogService, ShellDialogService>();
+        builder.Services.AddSingleton<ISnackbarService, ToolkitSnackbarService>();
         builder.Services.AddTransientWithShellRoute<LoginPage, LoginViewModel>(nameof(LoginPage));
         builder.Services.AddTransient<ProvidersPage, ProvidersViewModel>();
         builder.Services.AddTransientWithShellRoute<ProviderPage, ProviderViewModel>(nameof(ProviderPage));

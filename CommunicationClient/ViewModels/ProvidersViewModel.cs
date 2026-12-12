@@ -6,7 +6,7 @@ using Shared.Api;
 
 namespace CommunicationClient.ViewModels;
 
-public partial class ProvidersViewModel(ICommunicationApi api, INavigationService navigation, IDialogService dialogs, AuthSession session) : ObservableObject
+public partial class ProvidersViewModel(ICommunicationApi api, INavigationService navigation, IDialogService dialogs, ISnackbarService snackbar, AuthSession session) : ObservableObject
 {
     [ObservableProperty]
     public partial string? Status { get; set; }
@@ -36,7 +36,10 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
             var response = await api.GetProviders();
             if (!response.IsSuccessfulWithContent)
             {
-                Status = response.ErrorMessage;
+                if (Providers.Count == 0)
+                    Status = response.ErrorMessage;
+                else
+                    await snackbar.Show(response.ErrorMessage);
                 return;
             }
 

@@ -6,7 +6,7 @@ using Shared.Api;
 
 namespace CommunicationClient.ViewModels;
 
-public partial class ProviderViewModel(ICommunicationApi api, INavigationService navigation, IDialogService dialogs) : ObservableObject, IQueryAttributable
+public partial class ProviderViewModel(ICommunicationApi api, INavigationService navigation, IDialogService dialogs, ISnackbarService snackbar) : ObservableObject, IQueryAttributable
 {
     private const string SlackCallbackUrl = "com.companyname.communicationclient://slack";
 
@@ -87,7 +87,10 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             var response = await api.GetProviders();
             if (!response.IsSuccessfulWithContent)
             {
-                Status = response.ErrorMessage;
+                if (_loaded)
+                    await snackbar.Show(response.ErrorMessage);
+                else
+                    Status = response.ErrorMessage;
                 return;
             }
 
@@ -129,13 +132,10 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var enabled = Enabled = !Enabled;
         var response = await api.SetProvider(target, new ProviderSwitch(enabled));
         if (response.IsSuccessful)
-        {
-            Status = null;
             return;
-        }
 
         Enabled = !enabled;
-        Status = response.ErrorMessage;
+        await snackbar.Show(response.ErrorMessage);
     }
 
     [RelayCommand]
@@ -150,7 +150,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var response = await api.TelegramLogout();
         if (!response.IsSuccessful)
         {
-            Account = response.ErrorMessage;
+            await snackbar.Show(response.ErrorMessage);
             return;
         }
 
@@ -163,7 +163,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var login = await api.GetSlackLogin();
         if (!login.IsSuccessfulWithContent)
         {
-            Account = login.ErrorMessage;
+            await snackbar.Show(login.ErrorMessage);
             return;
         }
 
@@ -185,20 +185,21 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
 
         if (result.Properties.TryGetValue("error", out var error))
         {
-            Account = error == "access_denied" ? "Slack sign-in was cancelled" : $"Slack sign-in failed: {error}";
+            if (error != "access_denied")
+                await snackbar.Show($"Slack sign-in failed: {error}");
             return;
         }
 
         if (!result.Properties.TryGetValue("code", out var code) || !result.Properties.TryGetValue("state", out var state))
         {
-            Account = "Slack did not return a sign-in code";
+            await snackbar.Show("Slack did not return a sign-in code");
             return;
         }
 
         var response = await api.CompleteSlackLogin(new SlackLoginCode(code, state));
         if (!response.IsSuccessful)
         {
-            Account = response.ErrorMessage;
+            await snackbar.Show(response.ErrorMessage);
             return;
         }
 
@@ -214,7 +215,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var response = await api.SlackLogout();
         if (!response.IsSuccessful)
         {
-            Account = response.ErrorMessage;
+            await snackbar.Show(response.ErrorMessage);
             return;
         }
 
@@ -228,7 +229,10 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var response = await api.GetTelegramLogin();
         if (!response.IsSuccessfulWithContent)
         {
-            Account = response.ErrorMessage;
+            if (TelegramStep is null)
+                Account = response.ErrorMessage;
+            else
+                await snackbar.Show(response.ErrorMessage);
             return;
         }
 
@@ -254,7 +258,10 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var response = await api.GetSlackLogin();
         if (!response.IsSuccessfulWithContent)
         {
-            Account = response.ErrorMessage;
+            if (SlackConnected is null)
+                Account = response.ErrorMessage;
+            else
+                await snackbar.Show(response.ErrorMessage);
             return;
         }
 
@@ -278,7 +285,10 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var response = await api.GetChats(target);
         if (!response.IsSuccessfulWithContent)
         {
-            ChatsStatus = response.ErrorMessage;
+            if (ChatGroups is null)
+                ChatsStatus = response.ErrorMessage;
+            else
+                await snackbar.Show(response.ErrorMessage);
             return;
         }
 
@@ -302,13 +312,10 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var enabled = row.Enabled = !row.Enabled;
         var response = await api.SetChat(row.Target, row.ChatId, new ProviderSwitch(enabled));
         if (response.IsSuccessful)
-        {
-            ChatsStatus = null;
             return;
-        }
 
         row.Enabled = !enabled;
-        ChatsStatus = response.ErrorMessage;
+        await snackbar.Show(response.ErrorMessage);
     }
 }
 

@@ -2,6 +2,7 @@ using CommunicationApi.Database;
 using CommunicationApi.Endpoints;
 using CommunicationApi.Services;
 using CommunicationApi.Services.Auth;
+using CommunicationApi.Services.Cleanup;
 using CommunicationApi.Services.Email;
 using CommunicationApi.Services.Messaging;
 using CommunicationApi.Services.Slack;
@@ -29,6 +30,7 @@ builder.Services.Configure<SlackSettings>(builder.Configuration.GetSection("Slac
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.Configure<MqttSettings>(builder.Configuration.GetSection("Mqtt"));
 builder.Services.Configure<AuthSettings>(builder.Configuration.GetSection("Auth"));
+builder.Services.Configure<RetentionSettings>(builder.Configuration.GetSection("Retention"));
 builder.Services.AddScoped<LoginCodeService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
@@ -69,6 +71,8 @@ builder.Services.AddSlackNet(slack =>
 builder.Services.AddScoped<IncomingSmsRouter>();
 builder.Services.AddHostedService<TelegramBackgroundService>();
 builder.Services.AddScoped<OutgoingSmsSender>();
+builder.Services.AddScoped<DataCleanup>();
+builder.Services.AddHostedService<DataCleanupService>();
 builder.Services.AddSingleton<TelegramLogins>();
 builder.Services.AddScoped<ITelegramLogin>(sp => sp.GetRequiredService<TelegramLogins>().For(sp.GetRequiredService<ICurrentUser>().RequiredId));
 

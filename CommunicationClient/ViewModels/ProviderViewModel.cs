@@ -1,12 +1,13 @@
 using CommunicationClient.Pages;
 using CommunicationClient.Services;
+using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Shared.Api;
 
 namespace CommunicationClient.ViewModels;
 
-public partial class ProviderViewModel(ICommunicationApi api, INavigationService navigation, IDialogService dialogs, ISnackbarService snackbar) : ObservableObject, IQueryAttributable
+public partial class ProviderViewModel(ICommunicationApi api, INavigationService navigation, IDialogService dialogs) : ObservableObject, IQueryAttributable
 {
     private const string SlackCallbackUrl = "com.companyname.communicationclient://slack";
 
@@ -88,7 +89,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             if (!response.IsSuccessfulWithContent)
             {
                 if (_loaded)
-                    await snackbar.Show(response.ErrorMessage);
+                    await Toast.Make(response.ErrorMessage).Show();
                 else
                     Status = response.ErrorMessage;
                 return;
@@ -135,7 +136,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             return;
 
         Enabled = !enabled;
-        await snackbar.Show(response.ErrorMessage);
+        await Toast.Make(response.ErrorMessage).Show();
     }
 
     [RelayCommand]
@@ -150,7 +151,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var response = await api.TelegramLogout();
         if (!response.IsSuccessful)
         {
-            await snackbar.Show(response.ErrorMessage);
+            await Toast.Make(response.ErrorMessage).Show();
             return;
         }
 
@@ -163,7 +164,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var login = await api.GetSlackLogin();
         if (!login.IsSuccessfulWithContent)
         {
-            await snackbar.Show(login.ErrorMessage);
+            await Toast.Make(login.ErrorMessage).Show();
             return;
         }
 
@@ -186,20 +187,20 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         if (result.Properties.TryGetValue("error", out var error))
         {
             if (error != "access_denied")
-                await snackbar.Show($"Slack sign-in failed: {error}");
+                await Toast.Make($"Slack sign-in failed: {error}").Show();
             return;
         }
 
         if (!result.Properties.TryGetValue("code", out var code) || !result.Properties.TryGetValue("state", out var state))
         {
-            await snackbar.Show("Slack did not return a sign-in code");
+            await Toast.Make("Slack did not return a sign-in code").Show();
             return;
         }
 
         var response = await api.CompleteSlackLogin(new SlackLoginCode(code, state));
         if (!response.IsSuccessful)
         {
-            await snackbar.Show(response.ErrorMessage);
+            await Toast.Make(response.ErrorMessage).Show();
             return;
         }
 
@@ -215,7 +216,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
         var response = await api.SlackLogout();
         if (!response.IsSuccessful)
         {
-            await snackbar.Show(response.ErrorMessage);
+            await Toast.Make(response.ErrorMessage).Show();
             return;
         }
 
@@ -232,7 +233,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             if (TelegramStep is null)
                 Account = response.ErrorMessage;
             else
-                await snackbar.Show(response.ErrorMessage);
+                await Toast.Make(response.ErrorMessage).Show();
             return;
         }
 
@@ -261,7 +262,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             if (SlackConnected is null)
                 Account = response.ErrorMessage;
             else
-                await snackbar.Show(response.ErrorMessage);
+                await Toast.Make(response.ErrorMessage).Show();
             return;
         }
 
@@ -288,7 +289,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             if (ChatGroups is null)
                 ChatsStatus = response.ErrorMessage;
             else
-                await snackbar.Show(response.ErrorMessage);
+                await Toast.Make(response.ErrorMessage).Show();
             return;
         }
 
@@ -315,7 +316,7 @@ public partial class ProviderViewModel(ICommunicationApi api, INavigationService
             return;
 
         row.Enabled = !enabled;
-        await snackbar.Show(response.ErrorMessage);
+        await Toast.Make(response.ErrorMessage).Show();
     }
 }
 

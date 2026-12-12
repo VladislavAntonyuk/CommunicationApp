@@ -1,12 +1,13 @@
 using CommunicationClient.Pages;
 using CommunicationClient.Services;
+using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Shared.Api;
 
 namespace CommunicationClient.ViewModels;
 
-public partial class ProvidersViewModel(ICommunicationApi api, INavigationService navigation, IDialogService dialogs, ISnackbarService snackbar, AuthSession session) : ObservableObject
+public partial class ProvidersViewModel(ICommunicationApi api, INavigationService navigation, IDialogService dialogs, AuthSession session) : ObservableObject
 {
     [ObservableProperty]
     public partial string? Status { get; set; }
@@ -39,7 +40,7 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
                 if (Providers.Count == 0)
                     Status = response.ErrorMessage;
                 else
-                    await snackbar.Show(response.ErrorMessage);
+                    await Toast.Make(response.ErrorMessage).Show();
                 return;
             }
 

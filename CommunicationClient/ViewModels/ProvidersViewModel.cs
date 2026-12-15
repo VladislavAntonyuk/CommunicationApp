@@ -1,5 +1,6 @@
 using CommunicationClient.Pages;
 using CommunicationClient.Services;
+using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Shared.Api;
@@ -36,7 +37,10 @@ public partial class ProvidersViewModel(ICommunicationApi api, INavigationServic
             var response = await api.GetProviders();
             if (!response.IsSuccessfulWithContent)
             {
-                Status = response.ErrorMessage;
+                if (Providers.Count == 0)
+                    Status = response.ErrorMessage;
+                else
+                    await Toast.Make(response.ErrorMessage).Show();
                 return;
             }
 
